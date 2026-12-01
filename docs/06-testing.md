@@ -70,11 +70,18 @@ my $dump = Data::Dumper->new([$event])->Terse(1)->Sortkeys(1)->Dump;
 my $group = group_for($event->{request}{status});   # 5xx
 ```
 
-也可运行 `perl -d examples/06-testing.t`。在调试提示符依次输入以下指令，给 `group_for` 设置断点并继续。在首次进入该函数时，`x $_[0]` 会显示第一个边界用例的值 `100`，`q` 结束本次会话。[perldebtut](https://perldoc.perl.org/perldebtut)
+要确认函数实际收到的值，可从仓库根目录单步检查一次调用。[perldebtut](https://perldoc.perl.org/perldebtut)
+
+```sh
+perl -Ilib -d -MBackendNotes::StatusCount=group_for -e "print group_for(503), qq(\n)"
+```
+
+在调试提示符依次输入以下指令。第一次 `c` 会停在分类函数入口。`x $_[0]` 会显示第一个参数 `503`。再次继续，让脚本打印 `5xx`，然后退出调试器。
 
 ```text
 b BackendNotes::StatusCount::group_for
 c
 x $_[0]
+c
 q
 ```
